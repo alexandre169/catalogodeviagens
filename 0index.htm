@@ -1,0 +1,350 @@
+import React, { useState, useMemo } from 'react';
+
+// --- Ícones Inline SVG ---
+const WhatsAppIcon = ({ size = 18 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
+  </svg>
+);
+
+const CalendarIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+);
+
+const StarIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" className="text-white"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+);
+
+const MapIcon = () => (
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+);
+
+const App = () => {
+  const [activeTab, setActiveTab] = useState('bloqueios');
+  const [searchQuery, setSearchQuery] = useState('');
+  const WHATSAPP_LINK = "https://wa.me/5551995912561";
+
+  // --- Base de Dados de Bloqueios ---
+  const flightsData = [
+    { city: "Aracaju (AJU)", dates: [{ date: "23/04/2026", spots: "7 vagas" }, { date: "05/05/2026", spots: "10 vagas" }, { date: "15/05/2026", spots: "20 vagas" }, { date: "15/05/2026", spots: "28 vagas" }, { date: "19/05/2026", spots: "10 vagas" }, { date: "17/06/2026", spots: "20 vagas" }]},
+    { city: "Curitiba (CWB)", dates: [{ date: "18/04/2026", spots: "6 vagas" }]},
+    { city: "Fortaleza (FOR)", dates: [{ date: "02/04/2026", spots: "26 vagas" }, { date: "02/04/2026", spots: "6 vagas" }, { date: "04/04/2026", spots: "6 vagas" }, { date: "08/04/2026", spots: "6 vagas" }, { date: "06/05/2026", spots: "15 vagas" }, { date: "07/05/2026", spots: "10 vagas" }, { date: "10/06/2026", spots: "10 vagas" }, { date: "12/06/2026", spots: "38 vagas" }, { date: "13/06/2026", spots: "17 vagas" }, { date: "24/06/2026", spots: "15 vagas" }, { date: "04/09/2026", spots: "6 vagas" }, { date: "10/10/2026", spots: "5 vagas" }, { date: "05/12/2026", spots: "10 vagas" }]},
+    { city: "Ilhéus (IOS)", dates: [{ date: "22/05/2026", spots: "10 vagas" }, { date: "17/06/2026", spots: "20 vagas" }, { date: "20/10/2026", spots: "6 vagas" }, { date: "13/11/2026", spots: "6 vagas" }, { date: "01/12/2026", spots: "6 vagas" }]},
+    { city: "Jericoacoara (JJD)", dates: [{ date: "29/04/2026", spots: "5 vagas" }, { date: "16/06 e 17/06", spots: "Até 10 vagas" }]},
+    { city: "Maceió (MCZ)", dates: [{ date: "06/05/2026", spots: "10 vagas" }, { date: "16/05/2026", spots: "8 vagas" }, { date: "18/05/2026", spots: "30 vagas" }, { date: "18/06/2026", spots: "26 vagas" }, { date: "22/06/2026", spots: "20 vagas" }, { date: "23/08 e 24/08", spots: "+80 vagas" }, { date: "05/10/2026", spots: "6 vagas" }]},
+    { city: "Natal (NAT)", dates: [{ date: "28/04/2026", spots: "24 vagas" }, { date: "28/04/2026", spots: "10 vagas" }, { date: "06 a 12/05", spots: "+100 vagas" }, { date: "14/05/2026", spots: "52 vagas" }, { date: "15/05/2026", spots: "88 vagas" }, { date: "20/05/2026", spots: "86 vagas" }, { date: "22/05/2026", spots: "74 vagas" }, { date: "23/05/2026", spots: "32 vagas" }, { date: "09/06/2026", spots: "15 vagas" }, { date: "14/06/2026", spots: "32 vagas" }, { date: "16/06/2026", spots: "72 vagas" }, { date: "01/08 e 02/08", spots: "+60 vagas" }, { date: "05/11, 12 e 13/11", spots: "+30 vagas" }]},
+    { city: "Porto Seguro (BPS)", dates: [{ date: "14/05/2026", spots: "40 vagas" }, { date: "19/05/2026", spots: "7 vagas" }, { date: "11/06/2026", spots: "18 vagas" }, { date: "19/06/2026", spots: "40 vagas" }, { date: "23/10/2026", spots: "10 vagas" }]},
+    { city: "Recife (REC)", dates: [{ date: "29/04/2026", spots: "6 vagas" }, { date: "10/05/2026", spots: "6 vagas" }, { date: "17/05/2026", spots: "8 vagas" }, { date: "24/05/2026", spots: "16 vagas" }, { date: "09/06/2026", spots: "5 vagas" }, { date: "10/06/2026", spots: "6 vagas" }, { date: "17/06/2026", spots: "10 vagas" }]},
+    { city: "Rio de Janeiro (GIG)", dates: [{ date: "24/04/2026", spots: "6 vagas" }, { date: "06/05/2026", spots: "6 vagas" }, { date: "15/05/2026", spots: "8 vagas" }, { date: "20/05/2026", spots: "28 vagas" }, { date: "21/05/2026", spots: "36 vagas" }, { date: "26/05/2026", spots: "6 vagas" }, { date: "02/08/2026", spots: "11 vagas" }, { date: "05/08 e 08/08", spots: "22 vagas" }, { date: "24/01/2027", spots: "21 vagas" }, { date: "Carnaval 2027", spots: "10 vagas/data" }]},
+    { city: "Salvador (SSA)", dates: [{ date: "04/04/2026", spots: "9 vagas" }, { date: "25/04/2026", spots: "19 vagas" }, { date: "02/05/2026", spots: "66 vagas" }, { date: "09/05/2026", spots: "6 vagas" }, { date: "16/05/2026", spots: "26 vagas" }, { date: "23/05/2026", spots: "36 vagas" }, { date: "10/06/2026", spots: "20 vagas" }, { date: "17/06/2026", spots: "10 vagas" }, { date: "17/09/2026", spots: "10 vagas" }, { date: "24/09/2026", spots: "9 vagas" }, { date: "26/09/2026", spots: "56 vagas" }, { date: "17/10/2026", spots: "20 vagas" }, { date: "19/10/2026", spots: "14 vagas" }, { date: "07/11 e 08/11", spots: "35 vagas" }, { date: "09/11/2026", spots: "8 vagas" }, { date: "25/11/2026", spots: "38 vagas" }]},
+    { city: "Santiago (SCL)", dates: [{ date: "Jun a Set/2026", spots: "Ampla (9-11 vagas/voo)" }]}
+  ];
+
+  // --- Base de Dados de Grupos ---
+  const groupsData = {
+    americas: [
+      { title: "México Pré-Hispânico e Colonial + Trem Maya", date: "15/07 a 27/07/2026", duration: "13 dias", isSpecial: true },
+      { title: "Colômbia: Caribe, San Andrés e Cartagena", date: "24/08 a 02/09/2026", duration: "10 dias", isSpecial: true },
+      { title: "Bariloche c/ Cerro Catedral e Buenos Aires", date: "24/08 a 30/08/2026", duration: "7 dias", isSpecial: true },
+      { title: "Patagônia Chilena: Carreteira Austral e Geleira", date: "05/10 a 18/10/2026", duration: "14 dias", isSpecial: true },
+      { title: "Grand Tour Oeste-Leste Americano (EUA)", date: "05/10 a 22/10/2026", duration: "18 dias", isSpecial: true },
+      { title: "Patagônia Argentina: Ushuaia e Calafate", date: "10/10 a 17/10/2026", duration: "8 dias", isSpecial: true },
+      { title: "Machu Picchu e Maravilhas do Sul do Peru", date: "15/10 a 24/10/2026", duration: "10 dias", isSpecial: true },
+      { title: "Punta Cana Promocional - Caribe Dominicano", date: "05/11 a 12/11/2026", duration: "8 dias", isSpecial: true },
+      { title: "Circuito Uruguaio", date: "19/11 a 27/11/2026", duration: "9 dias", isSpecial: true },
+      { title: "Cuba Completa: Havana, Varadero e Cayo", date: "22/11 a 04/12/2026", duration: "13 dias", isSpecial: true },
+      { title: "Costa Rica: Réveillon entre Florestas e Vulcões", date: "28/12 a 06/01/2027", duration: "10 dias", isSpecial: true }
+    ],
+    europa: [
+      { title: "Portugal & Algarve c/ Santiago de Compostela", date: "15/09 a 03/10/2026", duration: "19 dias", spots: "4 vagas", isSpecial: true, guide: "Alexandre Lopes" },
+      { title: "Portugal & Algarve c/ Santiago de Compostela", date: "12/05 a 30/05/2026", duration: "19 dias", spots: "4 vagas", isSpecial: true },
+      { title: "Turquia e Grécia c/ Cruzeiro Ilhas Gregas", date: "04/06 a 18/06/2026", duration: "15 dias", isSpecial: true },
+      { title: "Suíça Maravilhosa & Áustria c/ Glacier Express", date: "12/06 a 25/06/2026", duration: "14 dias", isSpecial: true },
+      { title: "Sul da Itália: Costa Amalfitana e Roma", date: "19/06 a 04/07/2026", duration: "16 dias", isSpecial: true },
+      { title: "Reino Unido Completo (Inglaterra, Escócia, Irlandas)", date: "04/07 a 23/07/2026", duration: "20 dias", isSpecial: true },
+      { title: "Países Nórdicos & Bálticos c/ Fiordes Noruega", date: "07/08 a 25/08/2026", duration: "19 dias", isSpecial: true },
+      { title: "Turquia e Grécia c/ Cruzeiro (Opção 2)", date: "20/08 a 02/09/2026", duration: "14 dias", isSpecial: true },
+      { title: "Circuito Mariano: Portugal, França e Itália", date: "01/09 a 12/09/2026", duration: "12 dias", isSpecial: true },
+      { title: "Grande Circuito dos Balcãs (9 Países)", date: "07/09 a 26/09/2026", duration: "20 dias", isSpecial: true },
+      { title: "Albânia Maravilhosa e Puglia (Itália)", date: "11/09 a 25/09/2026", duration: "15 dias", isSpecial: true },
+      { title: "Sicília (Itália) e Malta", date: "11/09 a 24/09/2026", duration: "14 dias", isSpecial: true },
+      { title: "Trens Panorâmicos da Suíça e Veneza", date: "19/09 a 03/10/2026", duration: "15 dias", isSpecial: true },
+      { title: "Tesouros do Cáucaso: Azerbaijão, Armênia e Geórgia", date: "05/10 a 21/10/2026", duration: "17 dias", isSpecial: true },
+      { title: "Joias da Espanha: História e Patrimônio", date: "08/10 a 20/10/2026", duration: "13 dias", isSpecial: true },
+      { title: "Sul da Itália: Costa Amalfitana e Roma (Outubro)", date: "27/10 a 11/11/2026", duration: "16 dias", isSpecial: true },
+      { title: "Mercados de Natal: Alsácia, Suíça e Alemanha", date: "27/11 a 11/12/2026", duration: "15 dias", isSpecial: true }
+    ],
+    africa: [
+      { title: "Marrocos: Deserto do Saara e Cidades Imperiais", date: "08/09 a 19/09/2026", duration: "12 dias", isSpecial: true },
+      { title: "Egito Milenar c/ Cruzeiro Rio Nilo", date: "12/10 a 24/10/2026", duration: "13 dias", isSpecial: true },
+      { title: "África do Sul c/ Safáris Pilanesberg", date: "03/11 a 12/11/2026", duration: "10 dias", isSpecial: true }
+    ],
+    asia: [
+      { title: "Índia com Nepal + Doha no Qatar", date: "14/11 a 28/11/2026", duration: "15 dias", isSpecial: true },
+      { title: "Índia com Nepal (Triângulo Dourado)", date: "14/11 a 26/11/2026", duration: "13 dias", isSpecial: true },
+      { title: "Vietnã c/ Halong Bay, Camboja e Tailândia", date: "07/03 a 26/03/2027", duration: "20 dias", isSpecial: true }
+    ],
+    brasil: [
+      { title: "Vitória e Vila Velha c/ Guarapari e Serras - ES", date: "10/06 a 16/06/2026", duration: "7 dias", isSpecial: true },
+      { title: "Rota do Cangaço e Cânion do Xingó", date: "12/06 a 24/06/2026", duration: "13 dias", isSpecial: true },
+      { title: "Rota do Cangaço (Saída Chapecó)", date: "12/06 a 24/06/2026", duration: "13 dias", isSpecial: true },
+      { title: "Cidades Históricas de Minas Gerais c/ Diamantina", date: "12/07 a 19/07/2026", duration: "8 dias", isSpecial: true },
+      { title: "Cidades Históricas MG Gastronomia e Vesperatas", date: "14/08 a 23/08/2026", duration: "10 dias", isSpecial: true },
+      { title: "Bonito & Pantanal Sul-Mato-Grossense", date: "26/08 a 02/09/2026", duration: "8 dias", isSpecial: true },
+      { title: "Expoflora de Holambra c/ Poços de Caldas", date: "27/08 a 02/09/2026", duration: "7 dias", isSpecial: true },
+      { title: "Expoflora de Holambra (Saída 2)", date: "31/08 a 07/09/2026", duration: "8 dias", isSpecial: true },
+      { title: "Segredos da Amazônia: AM, AP e PA", date: "09/09 a 22/09/2026", duration: "14 dias", isSpecial: true },
+      { title: "Chapada dos Veadeiros, Goiás e Brasília", date: "14/09 a 24/09/2026", duration: "11 dias", isSpecial: true },
+      { title: "Vitória e Vila Velha (Saída Setembro)", date: "23/09 a 29/09/2026", duration: "7 dias", isSpecial: true },
+      { title: "Cidades Históricas MG c/ Inhotim (Setembro)", date: "24/09 a 02/10/2026", duration: "9 dias", isSpecial: true },
+      { title: "53º Encontro da Feliz Idade: Olímpia e Capitólio", date: "26/09 a 02/10/2026", duration: "7 dias", isSpecial: true },
+      { title: "Segredos do Pampa Gaúcho e Rivera", date: "06/10 a 11/10/2026", duration: "6 dias", isSpecial: true },
+      { title: "São Paulo Multicultural: Litoral e Serra", date: "10/10 a 20/10/2026", duration: "11 dias", isSpecial: true },
+      { title: "Segredos da Amazônia (Novembro)", date: "03/11 a 16/11/2026", duration: "14 dias", isSpecial: true },
+      { title: "Sul de Minas c/ Capitólio e Thermas", date: "04/11 a 12/11/2026", duration: "9 dias", isSpecial: true },
+      { title: "Jurema Águas Quentes Resort & Spa", date: "07/11 a 13/11/2026", duration: "7 dias", isSpecial: true },
+      { title: "Ametista do Sul e Missões c/ Termas Romanas", date: "08/11 a 15/11/2026", duration: "8 dias", isSpecial: true },
+      { title: "Rio Imperial: Petrópolis, Paraty e Rio", date: "24/11 a 03/12/2026", duration: "10 dias", isSpecial: true },
+      { title: "Aparecida e Guaratinguetá - Roteiro de Fé", date: "27/11 a 29/11/2026", duration: "3 dias", isSpecial: true }
+    ]
+  };
+
+  const filteredFlights = useMemo(() => flightsData.filter(f => f.city.toLowerCase().includes(searchQuery.toLowerCase())), [searchQuery]);
+  const filteredGroups = useMemo(() => {
+    const list = (groupsData[activeTab] || []);
+    return list.filter(g => g.title.toLowerCase().includes(searchQuery.toLowerCase()));
+  }, [activeTab, searchQuery]);
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 pb-12">
+      {/* Botão flutuante WhatsApp */}
+      <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="fixed bottom-6 right-6 z-50 bg-[#25D366] text-white p-4 rounded-full shadow-2xl hover:scale-110 transition-transform flex items-center justify-center">
+        <WhatsAppIcon size={28} />
+      </a>
+
+      {/* Header Limpo & Elegante */}
+      <header className="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div className="max-w-6xl mx-auto px-4 h-20 flex items-center justify-between">
+          <div className="flex flex-col">
+            <h1 className="text-xl font-black tracking-tight leading-none text-[#1D429A]">
+              CATÁLOGO DE VIAGENS <span className="text-[#F77E1B]">2026/27</span>
+            </h1>
+            <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-slate-400 mt-1">Consultoria de Turismo Especializada</p>
+          </div>
+          
+          <div className="hidden md:flex relative group">
+            <input 
+              type="text" 
+              placeholder="Pesquisar destino ou tour..." 
+              className="bg-slate-50 border border-slate-200 rounded-full py-2.5 px-10 w-72 text-sm focus:ring-2 focus:ring-[#1D429A] focus:bg-white transition-all outline-none"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <svg className="absolute left-3 top-3 text-slate-400" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+        </div>
+
+        {/* Menu de Categorias */}
+        <div className="bg-[#1D429A]">
+          <div className="max-w-6xl mx-auto px-4 flex overflow-x-auto no-scrollbar gap-1">
+            {[
+              { id: 'bloqueios', label: 'BLOQUEIOS' },
+              { id: 'americas', label: 'Américas' },
+              { id: 'europa', label: 'Europa' },
+              { id: 'africa', label: 'África' },
+              { id: 'asia', label: 'Ásia' },
+              { id: 'brasil', label: 'Brasil' }
+            ].map(tab => (
+              <button
+                key={tab.id}
+                onClick={() => {setActiveTab(tab.id); setSearchQuery('');}}
+                className={`px-5 py-3.5 text-[11px] font-bold uppercase tracking-widest whitespace-nowrap transition-all border-b-4 ${activeTab === tab.id ? 'border-[#F77E1B] bg-white/10 text-white' : 'border-transparent text-blue-100 opacity-70 hover:opacity-100'}`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      {/* --- DESTAQUE HERO PORTUGAL --- */}
+      <section className="bg-[#1D429A] relative overflow-hidden text-white py-12 px-4 shadow-inner">
+        {/* Elemento Visual de Fundo */}
+        <div className="absolute top-0 right-0 opacity-10 rotate-12 -translate-y-1/4 translate-x-1/4 scale-150 pointer-events-none">
+          <MapIcon />
+        </div>
+        
+        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8 relative z-10">
+          <div className="flex-1">
+            <div className="inline-flex items-center gap-2 px-3 py-1 bg-amber-500 text-[10px] font-black uppercase tracking-widest rounded-full mb-4 shadow-lg animate-pulse">
+              <StarIcon /> Roteiro Estrela
+            </div>
+            <h2 className="text-3xl md:text-4xl font-black leading-none mb-4 tracking-tighter">
+              Portugal & Algarve <br/> <span className="text-amber-400">com Santiago de Compostela</span>
+            </h2>
+            <p className="text-blue-100 text-sm md:text-base max-w-xl mb-6 font-medium leading-relaxed">
+              Uma jornada inesquecível de 19 dias com assistência integral. 
+              Destaque para a saída de <strong>Setembro</strong> com o acompanhamento exclusivo do guia <strong>Alexandre Lopes</strong> desde o Brasil.
+            </p>
+            <div className="flex flex-wrap gap-4 items-center">
+              <div className="bg-white/10 backdrop-blur-sm border border-white/20 p-3 rounded-xl">
+                <span className="block text-[10px] uppercase font-bold text-blue-200">Próximas Saídas</span>
+                <span className="text-sm font-black">Maio e Setembro / 2026</span>
+              </div>
+              <a 
+                href={WHATSAPP_LINK}
+                target="_blank"
+                className="bg-[#F77E1B] hover:bg-amber-600 text-white px-8 py-4 rounded-full font-black text-sm uppercase tracking-widest transition-all hover:scale-105 shadow-xl flex items-center gap-2"
+              >
+                <WhatsAppIcon size={20} /> Garantir Vaga com Alexandre
+              </a>
+            </div>
+          </div>
+          <div className="hidden lg:block w-1/3">
+             <div className="bg-white/5 border border-white/10 p-6 rounded-[2rem] backdrop-blur-md">
+                <p className="text-[10px] uppercase tracking-widest font-black text-amber-400 mb-2">Destaque Exclusivo</p>
+                <p className="text-lg font-bold leading-tight">"A melhor forma de conhecer Portugal é com quem entende do destino e acompanha você em cada detalhe."</p>
+             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Conteúdo Principal */}
+      <main className="max-w-6xl mx-auto mt-8 px-4">
+        
+        {/* Bloqueios */}
+        {activeTab === 'bloqueios' && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {filteredFlights.length > 0 ? (
+              filteredFlights.map((flight, idx) => (
+                <div key={idx} className="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:shadow-md transition-shadow">
+                  <div className="bg-slate-50 border-b border-slate-100 p-3 flex justify-between items-center">
+                    <h3 className="text-sm font-bold text-[#1D429A]">{flight.city}</h3>
+                    <span className="text-[9px] bg-blue-100 text-blue-700 px-1.5 py-0.5 rounded font-bold uppercase tracking-tighter">Saída POA</span>
+                  </div>
+                  <div className="p-3 flex-grow space-y-2 max-h-[250px] overflow-y-auto custom-scrollbar">
+                    {flight.dates.map((d, i) => (
+                      <div key={i} className="flex flex-col text-[12px] pb-1.5 border-b border-slate-50 last:border-0">
+                        <div className="flex justify-between items-center">
+                          <div className="flex items-center gap-1.5">
+                            <CalendarIcon />
+                            <span className="text-slate-600 font-medium">{d.date}</span>
+                          </div>
+                          <span className={`font-bold ${parseInt(d.spots) < 10 ? 'text-[#F77E1B]' : 'text-green-600'}`}>{d.spots}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="p-3 bg-slate-50 border-t border-slate-100">
+                    <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="w-full flex items-center justify-center gap-2 bg-[#1D429A] hover:bg-[#F77E1B] text-white text-[10px] font-bold py-2 rounded-lg transition-all uppercase tracking-wide">
+                      <WhatsAppIcon size={14} /> Consultar Vagas
+                    </a>
+                  </div>
+                </div>
+              ))
+            ) : (
+              <div className="col-span-full py-20 text-center text-slate-400">Nenhum destino encontrado.</div>
+            )}
+          </div>
+        )}
+
+        {/* Grupos */}
+        {activeTab !== 'bloqueios' && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredGroups.length > 0 ? (
+              filteredGroups.map((group, idx) => {
+                const isAlexandre = group.guide === "Alexandre Lopes";
+                const isBrasilTab = activeTab === 'brasil';
+                
+                // Determinação da Label do Badge
+                const badgeText = isAlexandre 
+                  ? `Guia Acompanhante: ${group.guide}` 
+                  : (isBrasilTab ? "Guia Credenciado Durante Todo o Tour" : "Guia Acompanhando desde o Brasil");
+
+                return (
+                  <div 
+                    key={idx} 
+                    className={`relative bg-white rounded-2xl shadow-sm border p-5 flex flex-col justify-between transition-all hover:shadow-lg ${isAlexandre ? 'ring-2 ring-offset-2 ring-amber-500 bg-amber-50/20' : 'border-slate-200'}`}
+                  >
+                    {group.isSpecial && (
+                      <div className={`absolute -top-3 left-4 text-white text-[9px] font-black px-4 py-1.5 rounded-full uppercase tracking-widest shadow-lg flex items-center gap-2 ${isAlexandre ? 'bg-gradient-to-r from-amber-600 to-amber-400' : 'bg-[#1D429A]'}`}>
+                        <StarIcon /> {badgeText}
+                      </div>
+                    )}
+                    
+                    <div>
+                      <h3 className="text-lg font-extrabold text-[#1D429A] leading-tight mb-4 pr-4">{group.title}</h3>
+                      <div className="flex flex-col gap-2.5 mb-5">
+                        <div className="flex items-center gap-2 text-slate-500 text-xs font-semibold">
+                          <CalendarIcon /> {group.date}
+                        </div>
+                        <div className="flex items-center gap-2 text-[#F77E1B] text-[11px] font-black uppercase tracking-widest">
+                          ✈ {group.duration}
+                        </div>
+                      </div>
+                      {group.spots && (
+                        <div className="inline-block px-3 py-1 bg-red-50 text-red-600 rounded-full text-[10px] font-bold mb-4 border border-red-100 uppercase tracking-tighter">
+                          Disponibilidade: {group.spots}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2">
+                      <p className="text-[11px] text-slate-600 font-bold mb-2 italic leading-tight">
+                        {isAlexandre 
+                          ? "Acompanhamento integral por Alexandre Lopes desde o Brasil durante todo o tour."
+                          : (isBrasilTab 
+                              ? "Acompanhamento integral por guia credenciado durante todo o roteiro."
+                              : "Acompanhamento integral por guia especializado desde o Brasil durante todo o tour.")
+                        }
+                      </p>
+                      <a 
+                        href={WHATSAPP_LINK} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className={`w-full py-3.5 rounded-xl font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all shadow-sm ${isAlexandre ? 'bg-amber-600 text-white hover:bg-[#F77E1B]' : 'bg-[#1D429A] text-white hover:bg-[#F77E1B]'}`}
+                      >
+                        <WhatsAppIcon /> Solicitar Reserva
+                      </a>
+                    </div>
+                  </div>
+                );
+              })
+            ) : (
+              <div className="col-span-full py-20 text-center text-slate-400">Nenhum roteiro encontrado.</div>
+            )}
+          </div>
+        )}
+      </main>
+
+      {/* Footer Profissional */}
+      <footer className="max-w-6xl mx-auto mt-24 px-4 pb-12">
+        <div className="bg-[#1D429A] rounded-[2rem] p-10 text-center text-white relative overflow-hidden shadow-2xl">
+          <h2 className="text-3xl font-black mb-4 tracking-tighter">Sua Jornada com Segurança.</h2>
+          <p className="text-blue-100 mb-10 max-w-lg mx-auto text-sm font-medium leading-relaxed opacity-80">
+            Todos os nossos grupos contam com suporte especializado para total conforto e assistência. Bloqueios aéreos exclusivos saindo de Porto Alegre.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-5">
+            <a href={WHATSAPP_LINK} target="_blank" rel="noopener noreferrer" className="px-10 py-4 bg-[#F77E1B] text-white font-black rounded-full hover:scale-105 transition-transform flex items-center gap-3 shadow-xl">
+              <WhatsAppIcon size={20} /> (51) 99591-2561
+            </a>
+            <div className="text-[11px] font-black text-blue-200 uppercase tracking-[0.2em]">Porto Alegre · Rio Grande do Sul</div>
+          </div>
+        </div>
+        <div className="mt-12 flex flex-col items-center gap-4">
+          <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.4em]">© 2026 CATÁLOGO DE TURISMO DE EXPERIÊNCIA</p>
+        </div>
+      </footer>
+      
+      <style dangerouslySetInnerHTML={{ __html: `
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: #e2e8f0; border-radius: 10px; }
+      `}} />
+    </div>
+  );
+};
+
+export default App;
